@@ -1,6 +1,14 @@
 """
 Bot-1 — Bot Brain
-Rule-based conversational engine. No external API keys required.
+Rule-based conversational engine + real market data + Headway account.
+
+Market data comes from Yahoo Finance / Binance / Stooq (no API keys).
+Headway account data comes from the MT5 bridge snapshot (see _headway.py).
+Both layers fail gracefully: if the network is unreachable the bot says so
+instead of crashing.
+
+NOTE: duplicated as bot.py at the repo root for local `python3 app.py`.
+Keep the two copies in sync (imports differ: _market/_headway vs market_data/headway_data).
 """
 import re
 import random
@@ -26,6 +34,11 @@ THANKS = ["thank", "thanks", "asante", "appreciate", "shukran"]
 
 COMMANDS = [
     {"cmd": "/help", "desc": "Show all available commands"},
+    {"cmd": "/price EURUSD", "desc": "Live price for a symbol (EURUSD, XAUUSD, BTCUSD...)"},
+    {"cmd": "/market", "desc": "Live majors overview (forex, gold, crypto, indices)"},
+    {"cmd": "/signals EURUSD", "desc": "RSI / EMA / ATR snapshot on real candles"},
+    {"cmd": "/account", "desc": "Headway account balance & equity (via MT5 bridge)"},
+    {"cmd": "/positions", "desc": "Open positions on Headway (via MT5 bridge)"},
     {"cmd": "/status", "desc": "Show bot status & uptime"},
     {"cmd": "/time", "desc": "Show current UTC time"},
     {"cmd": "/joke", "desc": "Tell a random joke"},
@@ -63,6 +76,82 @@ def safe_math(text):
     return f"🧮 {a:g} {op} {b:g} = **{result}**"
 
 
+def _market():
+    try:
+        from _market import get_quote, get_watchlist, format_price
+        return get_quote, get_watchlist, format_price
+    except Exception:
+        try:
+            from market_data import get_quote, get_watchlist, format_price
+            return get_quote, get_watchlist, format_price
+        except Exception:
+            return None, None, None
+
+
+def _headway():
+    try:
+        from _headway import get_snapshot, format_account, format_positions
+        return get_snapshot, format_account, format_positions
+    except Exception:
+        try:
+            from headway_data import get_snapshot, format_account, format_positions
+            return get_snapshot, format_account, format_positions
+        except Exception:
+            return None, None, None
+
+
+def _price_reply(symbol):
+    get_quote, _, format_price = _market()
+    if get_quote is None:
+        return "📉 Market module unavailable on this server."
+    q = get_quote(symbol or "EURUSD", "1h")
+    if not q.get("ok"):
+        return (f"📉 Couldn't fetch **{(symbol or 'EURUSD').upper()}** right now "
+                f"({q.get('error', 'no data')}). The market feed may be briefly unreachable — "
+                "try again in a few seconds.")
+    line = format_price(q)
+    extra = ""
+    if q.get("rsi14") is not None:
+        extra = f"\n• RSI(14): {q['rsi14']:.1f} · Trend bias: {q['bias']}"
+    return f"📈 **Live price** — {line}{extra}\nSource: {q.get('source')} · 1h candles"
+
+
+def _market_reply():
+    _, get_watchlist, format_price = _market()
+    if get_watchlist is None:
+        return "📉 Market module unavailable on this server."
+    data = get_watchlist()
+    lines = ["🌍 **Live market overview** (real data, refreshed on each request)"]
+    for q in data["quotes"]:
+        lines.append(f"• {format_price(q)}")
+    lines.append("Try `/price XAUUSD`, `/price BTCUSD` or `/signals EURUSD`.")
+    return "\n".join(lines)
+
+
+def _signals_reply(symbol):
+    get_quote, _, _ = _market()
+    if get_quote is None:
+        return "📉 Market module unavailable on this server."
+    sym = (symbol or "EURUSD").upper()
+    q = get_quote(sym, "1h")
+    if not q.get("ok"):
+        return f"📉 Couldn't fetch candles for **{sym}** right now. Try again shortly."
+    parts = [f"📊 **Signals snapshot — {sym}** (real 1h candles, {q.get('source')})",
+             f"• Price: {q['price']} · Bias: **{q['bias']}**"]
+    if q.get("ema9") is not None:
+        parts.append(f"• EMA9: {q['ema9']:.5f} · EMA21: {q['ema21']:.5f}")
+    if q.get("sma20") is not None:
+        parts.append(f"• SMA20: {q['sma20']:.5f} · SMA50: {q['sma50']:.5f}")
+    if q.get("rsi14") is not None:
+        r = q["rsi14"]
+        zone = "overbought" if r >= 70 else ("oversold" if r <= 30 else "neutral")
+        parts.append(f"• RSI(14): {r:.1f} ({zone})")
+    if q.get("atr14") is not None:
+        parts.append(f"• ATR(14): {q['atr14']:.5f} (volatility)")
+    parts.append("⚠️ Educational snapshot only — not financial advice. Always test on demo first.")
+    return "\n".join(parts)
+
+
 def bot_reply(raw: str, stats: dict) -> str:
     text = (raw or "").strip()
     low = text.lower()
@@ -70,6 +159,41 @@ def bot_reply(raw: str, stats: dict) -> str:
 
     if not text:
         return "Send me a message or try `/help` to see what I can do. 🤖"
+
+    # --- Market commands (check before generic fallbacks) ---
+    m_price = re.match(r"^/(price|quote)\s+(\S+)", low)
+    if m_price:
+        stats["commands"] += 1
+        return _price_reply(m_price.group(2))
+    if low in ("/price", "/quote", "price"):
+        stats["commands"] += 1
+        return "📈 Usage: `/price EURUSD` — try EURUSD, GBPUSD, XAUUSD, BTCUSD, US30, SPX500."
+
+    if low in ("/market", "market", "/markets"):
+        stats["commands"] += 1
+        return _market_reply()
+
+    m_sig = re.match(r"^/(signals?|signal|analysis|analyse|analyze)\s+(\S+)", low)
+    if m_sig:
+        stats["commands"] += 1
+        return _signals_reply(m_sig.group(2))
+    if low in ("/signals", "/signal"):
+        stats["commands"] += 1
+        return "📊 Usage: `/signals EURUSD` — RSI/EMA/ATR snapshot on real candles."
+
+    if low in ("/account", "account", "/balance", "balance", "my balance"):
+        stats["commands"] += 1
+        get_snapshot, format_account, _ = _headway()
+        if get_snapshot is None:
+            return "🔌 Headway module unavailable on this server."
+        return format_account(get_snapshot())
+
+    if low in ("/positions", "positions", "/open", "open positions"):
+        stats["commands"] += 1
+        get_snapshot, _, format_positions = _headway()
+        if get_snapshot is None:
+            return "🔌 Headway module unavailable on this server."
+        return format_positions(get_snapshot())
 
     # Commands
     if low in ("/help", "help", "commands"):
@@ -100,16 +224,17 @@ def bot_reply(raw: str, stats: dict) -> str:
 
     if low in ("/who", "who are you", "what are you"):
         stats["commands"] += 1
-        return ("I'm **Bot-1** — a lightweight assistant running entirely on this server. "
-                "No cloud AI, no API keys. I answer commands, do quick math, tell jokes, "
-                "and keep a log of everything we chat about. Try `/help`!")
+        return ("I'm **Bot-1** — a lightweight assistant with live market data. "
+                "I fetch real prices (Yahoo/Binance), show RSI/EMA/ATR snapshots, "
+                "and — once you connect the MT5 bridge — your live Headway account. "
+                "Try `/market` or `/help`!")
 
     if low in ("/hello", "hello", "hi", "hey") or any(low.startswith(g) for g in GREETINGS):
         stats["commands"] += 1
         return random.choice([
             "Hello! 👋 Great to see you. Type `/help` to see what I can do.",
             "Hey there! 😊 I'm Bot-1, online and ready. What can I do for you?",
-            "Jambo! 👋 I'm here and listening. Try `/joke` or ask me a math question like `7 * 8`.",
+            "Jambo! 👋 I'm here and listening. Try `/market` for live prices or `/joke` for a laugh.",
         ])
 
     if any(w in low for w in FAREWELLS):
@@ -133,7 +258,7 @@ def bot_reply(raw: str, stats: dict) -> str:
     # Fallbacks — keep it conversational
     fallbacks = [
         f'You said: "{text}" — interesting! I\'m a simple bot, so try `/help` for commands, or ask me a math question like `12 * 9`.',
-        f'Hmm, I don\'t have a smart answer for "{text}" yet. Try `/joke`, `/time`, or `/status`!',
+        f'Hmm, I don\'t have a smart answer for "{text}" yet. Try `/market`, `/price EURUSD`, or `/joke`!',
         f'Noted! 📝 I logged your message. Type `/help` to see everything I can do.',
     ]
     return random.choice(fallbacks)

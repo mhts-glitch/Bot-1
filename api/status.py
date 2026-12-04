@@ -14,6 +14,15 @@ class handler(BaseHTTPRequestHandler):
         pass
 
     def do_GET(self):
+        headway = {"configured": False, "connected": False}
+        try:
+            from _headway import get_snapshot
+            snap = get_snapshot()
+            headway = {"configured": snap.get("configured", False),
+                       "connected": snap.get("connected", False),
+                       "stale": snap.get("stale", True)}
+        except Exception:
+            pass
         payload = {
             "status": "online",
             "uptime": uptime_str(),
@@ -22,6 +31,8 @@ class handler(BaseHTTPRequestHandler):
             "server_time": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC"),
             "log": [],
             "platform": "vercel-serverless",
+            "market_data": {"sources": ["Yahoo Finance", "Binance", "Stooq"], "live": True},
+            "headway": headway,
         }
         data = json.dumps(payload).encode()
         self.send_response(200)
