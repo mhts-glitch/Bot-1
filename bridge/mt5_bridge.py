@@ -144,8 +144,8 @@ def main():
     login = os.environ.get("HEADWAY_LOGIN", "").strip()
     password = os.environ.get("HEADWAY_PASSWORD", "")
     server = os.environ.get("HEADWAY_SERVER", "mt5.real.trade-hw.online").strip()
-    redis_url = os.environ.get("UPSTASH_REDIS_REST_URL", "").strip()
-    redis_token = os.environ.get("UPSTASH_REDIS_REST_TOKEN", "").strip()
+    redis_url = (os.environ.get("UPSTASH_REDIS_REST_URL") or os.environ.get("KV_REST_API_URL") or "").strip()
+    redis_token = (os.environ.get("UPSTASH_REDIS_REST_TOKEN") or os.environ.get("KV_REST_API_TOKEN") or "").strip()
     poll = float(os.environ.get("POLL_SECONDS", "2") or 2)
 
     if not redis_url or not redis_token:

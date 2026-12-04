@@ -37,11 +37,11 @@ CACHE_TTL = 3  # seconds — avoid hammering Redis on every poll
 
 
 def _redis_url():
-    return (os.environ.get("UPSTASH_REDIS_REST_URL") or "").strip().rstrip("/")
+    return (os.environ.get("UPSTASH_REDIS_REST_URL") or os.environ.get("KV_REST_API_URL") or "").strip().rstrip("/")
 
 
 def _redis_token():
-    return (os.environ.get("UPSTASH_REDIS_REST_TOKEN") or "").strip()
+    return (os.environ.get("UPSTASH_REDIS_REST_TOKEN") or os.environ.get("KV_REST_API_TOKEN") or "").strip()
 
 
 def configured():
