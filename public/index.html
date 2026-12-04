@@ -30,6 +30,17 @@
   .up{color:var(--up)} .down{color:var(--down)}
   main{max-width:1180px;margin:0 auto;padding:24px;display:grid;grid-template-columns:1fr 340px;gap:20px}
   @media(max-width:900px){main{grid-template-columns:1fr}}
+  main>*{min-width:0}
+  .card{overflow-x:auto}
+  @media(max-width:600px){
+    header{flex-wrap:wrap;gap:8px;padding:12px 14px}
+    main{padding:12px;gap:12px}
+    .stats{gap:10px}
+    .stat .value{font-size:22px}
+    table.watch{font-size:13px}
+    table.watch th,table.watch td{padding:8px 4px}
+    .spark{display:none}
+  }
   .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:18px;margin-bottom:20px}
   .card h2{margin:0 0 12px;font-size:16px}
   .card-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
@@ -212,8 +223,9 @@ async function refreshStats(){
     if(s.headway){
       const pill = $("headway-pill"), txt = $("headway-pill-text");
       if(s.headway.connected){ pill.classList.remove("off"); txt.textContent = "HEADWAY LIVE"; $("st-headway").textContent = "Connected"; $("st-headway-sub").textContent = "MT5 bridge online"; }
-      else if(s.headway.configured){ pill.classList.add("off"); txt.textContent = "BRIDGE OFFLINE"; $("st-headway").textContent = "Offline"; $("st-headway-sub").textContent = "start mt5_bridge.py"; }
-      else { pill.classList.add("off"); txt.textContent = "MARKETS LIVE"; $("st-headway").textContent = "Not linked"; $("st-headway-sub").textContent = "see HEADWAY_SETUP.md"; }
+      else if(s.headway.manual){ pill.classList.remove("off"); txt.textContent = "MARKETS LIVE"; $("st-headway").textContent = "Manual"; $("st-headway-sub").textContent = "via /setbalance"; }
+      else if(s.headway.configured){ pill.classList.add("off"); txt.textContent = "BRIDGE OFFLINE"; $("st-headway").textContent = "Offline"; $("st-headway-sub").textContent = "try /setbalance"; }
+      else { pill.classList.remove("off"); txt.textContent = "MARKETS LIVE"; $("st-headway").textContent = "Not linked"; $("st-headway-sub").textContent = "see HEADWAY_SETUP.md"; }
     }
   }catch(e){}
 }
@@ -250,8 +262,20 @@ async function refreshAccount(){
     const r = await fetch("/api/account"); const a = await r.json();
     const el = $("acct-body");
     if(!a.configured){
-      el.innerHTML = `<p class="hint">🔌 <b>Not linked yet.</b> Live prices work now — your Headway balance needs the MT5 bridge.<br><br>1. Log MT5 into <code>Headway-Real</code><br>2. Create free Upstash Redis<br>3. Run <code>bridge/mt5_bridge.py</code> on that PC<br><br>Full guide: <code>HEADWAY_SETUP.md</code></p>`;
+      el.innerHTML = `<p class="hint">🔌 <b>Not linked yet.</b> Live prices work now.<br><br>📱 <b>From your phone:</b> Vercel → bot-1 → Storage → connect <b>Upstash for Redis</b> (free), redeploy, then type <code>/setbalance 1250.40</code> in the chat.<br><br>💻 <b>Or automatic (needs a Windows PC):</b><br>1. Log MT5 into <code>Headway-Real</code><br>2. Create free Upstash Redis<br>3. Run <code>bridge/mt5_bridge.py</code> on that PC<br><br>Full guide: <code>HEADWAY_SETUP.md</code></p>`;
       $("acct-updated").textContent = "";
+      return;
+    }
+    if(!a.connected && a.manual){
+      const m = a.manual, c = m.currency || "USD";
+      const f = v => Number(v||0).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});
+      el.innerHTML = `
+      <div class="acct-grid">
+        <div class="cell"><div class="k">Balance</div><div class="v">${f(m.balance)} ${escapeHtml(c)}</div></div>
+        <div class="cell"><div class="k">Equity</div><div class="v">${f(m.equity)} ${escapeHtml(c)}</div></div>
+      </div>
+      <p class="hint" style="margin:10px 0 0">✍️ Entered by you · ${escapeHtml(m.updated_at||"")}<br>Update it from the chat: <code>/setbalance 1250.40</code></p>`;
+      $("acct-updated").innerHTML = "<b>MANUAL</b>";
       return;
     }
     if(!a.connected){

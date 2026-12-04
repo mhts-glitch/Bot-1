@@ -2,6 +2,25 @@
 
 > **What you get:** live market prices work **immediately** (no login needed). Your Headway **balance, equity and open positions** appear in the dashboard + `/account` command once you finish these 3 steps (~10 minutes, one-time).
 
+## 📱 Phone-only option (free, no computer) — manual balance
+
+If you only have a phone, you can't sync automatically (Headway only exposes accounts through desktop MT5), but you can **type your balance in** and see it on the dashboard:
+
+1. On your phone open **vercel.com → bot-1 → Storage → Create Database → Upstash for Redis** (free plan) → connect it to **bot-1** (Production + Preview).
+2. Optional but recommended: **Settings → Environment Variables** → add `SETBALANCE_PIN` = a short code only you know. Without it, anyone who has your dashboard link could change the displayed balance (they can never touch your real account).
+3. **Deployments → ⋯ → Redeploy.**
+4. In the bot chat type (numbers from the Trade tab of your MT5 app):
+   ```
+   /setbalance 1250.40                    balance only
+   /setbalance 1250.40 1302.15            balance + equity
+   /setbalance 1250.40 pin:YOURPIN        if you set SETBALANCE_PIN
+   ```
+   The **Headway Account** panel shows it with the time you entered it. `/account` shows it too.
+
+The automatic option below still works and takes priority whenever the bridge is online.
+
+---
+
 ## How it works (and why it takes 3 steps)
 
 Headway is an FSCA broker that offers **MetaTrader 4/5 only — it has no public API**. The MT5 Python library runs **only on Windows** with the MT5 terminal open, so it cannot run on Vercel. Instead:

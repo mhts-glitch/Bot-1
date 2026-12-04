@@ -29,13 +29,14 @@ Then open **http://localhost:8000** (or the live preview URL).
 /signals XAUUSD    # EMA / RSI / ATR snapshot
 /account           # Headway balance & equity (needs MT5 bridge)
 /positions         # open Headway positions (needs MT5 bridge)
+/setbalance 1250.40 # type your balance in from your phone (needs Upstash)
 ```
 
 Symbols use Headway/MT5 style: `EURUSD`, `GBPUSD`, `USDJPY`, `XAUUSD`, `BTCUSD`, `ETHUSD`, `US30`, `SPX500`, `NAS100`…
 
 ## Connect your Headway account
 
-Live prices work **immediately**. Your Headway balance needs the MT5 bridge (Headway has no public API — see `HEADWAY_SETUP.md` for the full 3-step guide):
+Live prices work **immediately**. **Phone only?** Connect Upstash in Vercel → Storage and use `/setbalance` (see `HEADWAY_SETUP.md`). Automatic sync needs the MT5 bridge (Headway has no public API — see `HEADWAY_SETUP.md` for the full 3-step guide):
 
 1. Log MT5 into `mt5.real.trade-hw.online` (or demo server)
 2. Create a free Upstash Redis database

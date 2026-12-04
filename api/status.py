@@ -20,7 +20,8 @@ class handler(BaseHTTPRequestHandler):
             snap = get_snapshot()
             headway = {"configured": snap.get("configured", False),
                        "connected": snap.get("connected", False),
-                       "stale": snap.get("stale", True)}
+                       "stale": snap.get("stale", True),
+                       "manual": bool(snap.get("manual"))}
         except Exception:
             pass
         payload = {

@@ -71,7 +71,8 @@ class Handler(BaseHTTPRequestHandler):
                 from headway_data import get_snapshot
                 snap = get_snapshot()
                 headway = {"configured": snap.get("configured", False),
-                           "connected": snap.get("connected", False)}
+                           "connected": snap.get("connected", False),
+                           "manual": bool(snap.get("manual"))}
             except Exception:
                 headway = {"configured": False, "connected": False}
             payload = {

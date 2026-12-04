@@ -10,6 +10,7 @@ instead of crashing.
 NOTE: duplicated as bot.py at the repo root for local `python3 app.py`.
 Keep the two copies in sync (imports differ: _market/_headway vs market_data/headway_data).
 """
+import os
 import re
 import random
 import time
@@ -39,6 +40,7 @@ COMMANDS = [
     {"cmd": "/signals EURUSD", "desc": "RSI / EMA / ATR snapshot on real candles"},
     {"cmd": "/account", "desc": "Headway account balance & equity (via MT5 bridge)"},
     {"cmd": "/positions", "desc": "Open positions on Headway (via MT5 bridge)"},
+    {"cmd": "/setbalance", "desc": "Type in your Headway balance from your phone, e.g. /setbalance 1250.40"},
     {"cmd": "/status", "desc": "Show bot status & uptime"},
     {"cmd": "/time", "desc": "Show current UTC time"},
     {"cmd": "/joke", "desc": "Tell a random joke"},
@@ -86,6 +88,43 @@ def _market():
             return get_quote, get_watchlist, format_price
         except Exception:
             return None, None, None
+
+
+def _setbalance_reply(args):
+    """/setbalance <balance> [equity] [CUR] [pin:XXXX] — save a balance typed in by the user."""
+    try:
+        try:
+            from _headway import set_manual
+        except Exception:
+            from headway_data import set_manual
+    except Exception:
+        return "🔌 Headway module unavailable on this server."
+    nums, cur, pin = [], "USD", None
+    for tok in args.split():
+        t = tok.strip().replace(",", "")
+        if t.lower().startswith(("pin:", "pin=")):
+            pin = t[4:]
+            continue
+        try:
+            nums.append(float(t))
+            continue
+        except ValueError:
+            pass
+        if t.isalpha() and 3 <= len(t) <= 4:
+            cur = t.upper()
+    need_pin = (os.environ.get("SETBALANCE_PIN") or "").strip()
+    if need_pin and pin != need_pin:
+        return "🔒 PIN required: `/setbalance 1250.40 pin:YOURPIN`"
+    if not nums or nums[0] < 0 or (len(nums) > 1 and nums[1] < 0):
+        return ("💰 Usage: `/setbalance 1250.40` — or with equity: `/setbalance 1250.40 1302.15`\n"
+                "Copy the numbers from the Trade tab of your Headway MT5 app.")
+    try:
+        rec = set_manual(nums[0], nums[1] if len(nums) > 1 else None, cur)
+    except Exception as exc:  # noqa: BLE001
+        return f"⚠️ Couldn't save your balance: {str(exc)[:200]}"
+    return (f"✅ **Saved.** Balance **{rec['balance']:,.2f} {rec['currency']}** · "
+            f"Equity **{rec['equity']:,.2f} {rec['currency']}** ({rec['updated_at']}).\n"
+            "It now shows on the dashboard and in `/account`.")
 
 
 def _headway():
@@ -180,6 +219,11 @@ def bot_reply(raw: str, stats: dict) -> str:
     if low in ("/signals", "/signal"):
         stats["commands"] += 1
         return "📊 Usage: `/signals EURUSD` — RSI/EMA/ATR snapshot on real candles."
+
+    m_setbal = re.match(r"^/(setbalance|setbal|set_balance)\b(.*)$", low)
+    if m_setbal:
+        stats["commands"] += 1
+        return _setbalance_reply(text[m_setbal.start(2):])  # keep original case for PIN
 
     if low in ("/account", "account", "/balance", "balance", "my balance"):
         stats["commands"] += 1
