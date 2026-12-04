@@ -1,0 +1,2 @@
+# Bot-1 uses Python standard library only — no dependencies to install.
+# Python 3.8+ required.
