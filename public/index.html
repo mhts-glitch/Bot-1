@@ -3,181 +3,508 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Bot-1 System</title>
+<title>Chartovix Scalper — Forex Scalping Dashboard</title>
 <style>
   :root{
-    --bg:#0b0f1a; --panel:#121a2e; --panel2:#0f1626; --line:#1e2a45;
-    --text:#e6ecf7; --muted:#8b9bb8; --accent:#4f8cff; --accent2:#22c55e;
-    --radius:14px;
+    --bg:#070b14; --panel:#0e1626; --panel2:#0b1220; --line:#1b2740;
+    --text:#e8eefb; --muted:#8598b8; --accent:#4f8cff; --green:#22c55e;
+    --red:#ef4444; --amber:#f59e0b; --radius:14px;
   }
   *{box-sizing:border-box}
-  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--text)}
-  header{display:flex;align-items:center;justify-content:space-between;padding:16px 24px;border-bottom:1px solid var(--line);background:var(--panel2);position:sticky;top:0;z-index:10}
+  html,body{margin:0;padding:0}
+  body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+       background:radial-gradient(1200px 600px at 20% -10%,#10203f 0%,var(--bg) 55%);
+       color:var(--text);min-height:100vh;font-size:14px}
+  header{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;
+         padding:14px 22px;border-bottom:1px solid var(--line);background:rgba(9,14,26,.85);
+         position:sticky;top:0;z-index:20;backdrop-filter:blur(8px)}
   .brand{display:flex;align-items:center;gap:12px}
-  .logo{width:40px;height:40px;border-radius:12px;background:linear-gradient(135deg,#4f8cff,#7c3aed);display:grid;place-items:center;font-size:22px}
-  .brand h1{margin:0;font-size:20px}
-  .brand p{margin:2px 0 0;color:var(--muted);font-size:13px}
-  .status{display:flex;align-items:center;gap:14px;font-size:14px;color:var(--muted)}
-  .pill{display:inline-flex;align-items:center;gap:8px;background:#0d2b1a;color:#4ade80;border:1px solid #14532d;padding:6px 12px;border-radius:999px;font-weight:600}
-  .dot{width:9px;height:9px;border-radius:50%;background:#22c55e;box-shadow:0 0 8px #22c55e;animation:pulse 1.6s infinite}
-  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
-  main{max-width:1180px;margin:0 auto;padding:24px;display:grid;grid-template-columns:1fr 340px;gap:20px}
-  @media(max-width:900px){main{grid-template-columns:1fr}}
-  .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:18px}
-  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:20px}
-  @media(max-width:700px){.stats{grid-template-columns:repeat(2,1fr)}}
-  .stat{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:16px}
-  .stat .label{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.08em}
-  .stat .value{font-size:30px;font-weight:800;margin-top:6px}
-  .stat .sub{color:var(--muted);font-size:13px;margin-top:2px}
-  .chat-card{display:flex;flex-direction:column;height:560px}
-  .chat-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
-  .chat-head h2,.side h2{margin:0;font-size:16px}
-  .chat-head span{color:var(--muted);font-size:13px}
-  #messages{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:12px;padding:6px 2px}
-  .msg{max-width:82%;padding:11px 14px;border-radius:14px;line-height:1.45;font-size:15px;white-space:pre-wrap;word-break:break-word}
-  .msg.bot{background:#1a2745;align-self:flex-start;border-bottom-left-radius:4px}
-  .msg.user{background:linear-gradient(135deg,#2563eb,#4f8cff);align-self:flex-end;border-bottom-right-radius:4px}
-  .msg .who{font-size:11px;opacity:.75;display:block;margin-bottom:4px;font-weight:700;letter-spacing:.04em}
-  .typing{color:var(--muted);font-size:13px;font-style:italic}
-  .chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
-  .chip{background:#1a2745;border:1px solid var(--line);color:var(--text);padding:7px 12px;border-radius:999px;font-size:13px;cursor:pointer}
-  .chip:hover{background:#24365e}
-  .composer{display:flex;gap:10px}
-  #input{flex:1;background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:10px;padding:13px 14px;font-size:15px;outline:none}
-  #input:focus{border-color:var(--accent)}
-  #send{background:var(--accent);border:none;color:#fff;font-weight:700;padding:0 22px;border-radius:10px;cursor:pointer;font-size:15px}
-  #send:hover{background:#3b76e1}
-  .side{display:flex;flex-direction:column;gap:20px}
-  .cmd{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);cursor:pointer}
-  .cmd:last-child{border-bottom:none}
-  .cmd code{background:#0b1220;padding:4px 8px;border-radius:6px;font-size:13px;color:#93c5fd}
-  .cmd span{color:var(--muted);font-size:13px;text-align:right}
-  .log-item{font-size:13px;padding:9px 0;border-bottom:1px solid var(--line)}
-  .log-item:last-child{border-bottom:none}
-  .log-item b{color:#93c5fd}
-  .log-item .t{color:var(--muted);font-size:12px}
-  .empty{color:var(--muted);font-size:14px}
-  footer{text-align:center;color:var(--muted);font-size:13px;padding:10px 24px 28px}
+  .logo{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font-size:20px;
+        background:linear-gradient(135deg,#4f8cff,#7c3aed);box-shadow:0 0 24px rgba(79,140,255,.35)}
+  .brand h1{margin:0;font-size:18px;letter-spacing:.02em}
+  .brand p{margin:2px 0 0;color:var(--muted);font-size:12px}
+  .hud{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .pill{display:inline-flex;align-items:center;gap:7px;padding:6px 12px;border-radius:999px;
+        font-size:12px;font-weight:700;letter-spacing:.04em;border:1px solid var(--line);background:var(--panel2)}
+  .pill .dot{width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 8px var(--green);
+             animation:pulse 1.6s infinite}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+  .pill.green{color:#4ade80;border-color:#14532d;background:#0d2b1a}
+  .pill.amber{color:#fcd34d;border-color:#78350f;background:#2b1c0a}
+  .pill.blue{color:#93c5fd;border-color:#1e3a8a;background:#0b1a33}
+  .clock{color:var(--muted);font-size:12px;font-variant-numeric:tabular-nums}
+  main{max-width:1400px;margin:0 auto;padding:20px;display:flex;flex-direction:column;gap:16px}
+  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+  .stat{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px}
+  .stat .label{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.08em}
+  .stat .value{font-size:24px;font-weight:800;margin-top:5px;font-variant-numeric:tabular-nums}
+  .stat .sub{color:var(--muted);font-size:12px;margin-top:2px}
+  .pos{color:var(--green)} .neg{color:var(--red)} .warn{color:var(--amber)}
+  .grid{display:grid;grid-template-columns:minmax(0,2.1fr) minmax(0,1fr);gap:16px}
+  @media(max-width:1020px){.grid{grid-template-columns:1fr}}
+  .col{display:flex;flex-direction:column;gap:16px;min-width:0}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:16px}
+  .card h2{margin:0 0 12px;font-size:14px;letter-spacing:.03em;display:flex;align-items:center;gap:8px}
+  .card h2 .hint{color:var(--muted);font-weight:400;font-size:12px;margin-left:auto}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th{color:var(--muted);text-align:right;font-weight:600;font-size:11px;text-transform:uppercase;
+     letter-spacing:.06em;padding:6px 8px;border-bottom:1px solid var(--line)}
+  th:first-child,td:first-child{text-align:left}
+  td{text-align:right;padding:8px;border-bottom:1px solid rgba(27,39,64,.6);
+     font-variant-numeric:tabular-nums;white-space:nowrap}
+  tr:last-child td{border-bottom:none}
+  .sym{font-weight:800;letter-spacing:.02em}
+  .muted{color:var(--muted)}
+  .badge{display:inline-block;padding:3px 9px;border-radius:999px;font-size:11px;font-weight:800;
+         letter-spacing:.05em}
+  .badge.buy{background:#0d2b1a;color:#4ade80;border:1px solid #14532d}
+  .badge.sell{background:#331010;color:#fca5a5;border:1px solid #7f1d1d}
+  .badge.flat{background:#1a2745;color:#93c5fd;border:1px solid #1e3a8a}
+  .badge.wait{background:#1b2740;color:var(--muted);border:1px solid var(--line)}
+  .badge.risk{background:#2b1c0a;color:#fcd34d;border:1px solid #78350f}
+  canvas.chart{width:100%;height:260px;display:block}
+  canvas.spark{width:110px;height:30px;display:block}
+  .sig{padding:10px 0;border-bottom:1px solid rgba(27,39,64,.6)}
+  .sig:last-child{border-bottom:none}
+  .sig .top{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .sig .why{color:var(--muted);font-size:12px;margin-top:6px;line-height:1.5}
+  .sig .why li{margin:1px 0}
+  .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  .btn{background:var(--accent);border:none;color:#fff;font-weight:700;padding:9px 16px;border-radius:10px;
+       cursor:pointer;font-size:13px}
+  .btn:hover{background:#3b76e1}
+  .btn.ghost{background:var(--panel2);border:1px solid var(--line);color:var(--text)}
+  .btn:disabled{opacity:.5;cursor:default}
+  select,input[type=number],input[type=text]{background:var(--panel2);border:1px solid var(--line);
+       color:var(--text);border-radius:8px;padding:8px 10px;font-size:13px;outline:none;width:100%}
+  select:focus,input:focus{border-color:var(--accent)}
+  .form{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+  .field label{display:block;color:var(--muted);font-size:11px;text-transform:uppercase;
+               letter-spacing:.06em;margin-bottom:5px}
+  .checks{display:flex;gap:14px;flex-wrap:wrap;padding-top:6px}
+  .checks label{display:flex;align-items:center;gap:6px;color:var(--text);font-size:13px;cursor:pointer}
+  .checks input{width:auto}
+  .empty{color:var(--muted);font-size:13px;padding:8px 0}
+  .kv{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid rgba(27,39,64,.6);
+      font-size:13px}
+  .kv:last-child{border-bottom:none}
+  .kv b{font-variant-numeric:tabular-nums}
+  footer{color:var(--muted);font-size:12px;text-align:center;padding:18px 20px 30px;line-height:1.6}
+  .scroll{max-height:340px;overflow-y:auto}
+  .flash{animation:flash 1s ease}
+  @keyframes flash{0%{background:rgba(79,140,255,.18)}100%{background:transparent}}
 </style>
 </head>
 <body>
 <header>
   <div class="brand">
-    <div class="logo">🤖</div>
-    <div><h1>Bot-1 System</h1><p>Dashboard &amp; live bot console</p></div>
+    <div class="logo">⚡</div>
+    <div>
+      <h1>CHARTOVIX SCALPER</h1>
+      <p>Automated forex scalping · M5 · NY-session optimized</p>
+    </div>
   </div>
-  <div class="status">
-    <span>Uptime: <b id="uptime" style="color:var(--text)">…</b></span>
-    <span class="pill"><span class="dot"></span> ONLINE</span>
+  <div class="hud">
+    <span class="pill blue" id="sessionPill">…</span>
+    <span class="pill green" id="modePill"><span class="dot"></span><span id="modeText">PAPER</span></span>
+    <span class="clock" id="clock">—</span>
   </div>
 </header>
 
 <main>
-  <section>
-    <div class="stats">
-      <div class="stat"><div class="label">Messages</div><div class="value" id="st-messages">0</div><div class="sub">handled by bot</div></div>
-      <div class="stat"><div class="label">Commands</div><div class="value" id="st-commands">0</div><div class="sub">run this session</div></div>
-      <div class="stat"><div class="label">Uptime</div><div class="value" id="st-uptime">0s</div><div class="sub">since start</div></div>
-      <div class="stat"><div class="label">Status</div><div class="value" style="color:#4ade80">Live</div><div class="sub">port 8000 · 0.0.0.0</div></div>
-    </div>
-
-    <div class="card chat-card">
-      <div class="chat-head"><h2>💬 Chat with Bot-1</h2><span>Try: <code>/help</code>, <code>7 * 8</code>, <code>/joke</code></span></div>
-      <div id="messages"></div>
-      <div class="chips" id="chips"></div>
-      <form class="composer" id="form">
-        <input id="input" placeholder="Type a message or command… (Enter to send)" autocomplete="off">
-        <button id="send" type="submit">Send</button>
-      </form>
-    </div>
+  <section class="stats" id="stats">
+    <div class="stat"><div class="label">Equity</div><div class="value" id="s-equity">—</div><div class="sub" id="s-equity-sub">—</div></div>
+    <div class="stat"><div class="label">Today P&amp;L</div><div class="value" id="s-today">—</div><div class="sub" id="s-today-sub">—</div></div>
+    <div class="stat"><div class="label">Win rate</div><div class="value" id="s-win">—</div><div class="sub" id="s-win-sub">—</div></div>
+    <div class="stat"><div class="label">Profit factor</div><div class="value" id="s-pf">—</div><div class="sub" id="s-pf-sub">—</div></div>
+    <div class="stat"><div class="label">Max drawdown</div><div class="value" id="s-dd">—</div><div class="sub" id="s-dd-sub">—</div></div>
+    <div class="stat"><div class="label">Trades</div><div class="value" id="s-trades">—</div><div class="sub" id="s-trades-sub">—</div></div>
+    <div class="stat"><div class="label">Open positions</div><div class="value" id="s-open">—</div><div class="sub" id="s-open-sub">—</div></div>
   </section>
 
-  <aside class="side">
-    <div class="card">
-      <h2>⚡ Commands</h2>
-      <div id="commands"></div>
+  <div class="grid">
+    <div class="col">
+      <div class="card">
+        <h2>📈 Equity curve <span class="hint" id="eq-hint">live paper trading · 14 days</span></h2>
+        <canvas class="chart" id="equityChart"></canvas>
+      </div>
+
+      <div class="card">
+        <h2>🌍 Market watch <span class="hint">M5 · simulated feed</span></h2>
+        <div class="scroll">
+        <table id="marketTable">
+          <thead><tr>
+            <th>Symbol</th><th>Price</th><th>24h</th><th>Spread</th><th>RSI</th>
+            <th>ATR</th><th>Signal</th><th>Trend</th>
+          </tr></thead>
+          <tbody><tr><td colspan="8" class="empty">loading…</td></tr></tbody>
+        </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>🧪 Backtest <span class="hint">strategy over the simulator history</span></h2>
+        <div class="row" style="margin-bottom:12px">
+          <select id="btDays" style="width:130px">
+            <option value="7">7 days</option>
+            <option value="14">14 days</option>
+            <option value="30" selected>30 days</option>
+            <option value="60">60 days</option>
+            <option value="90">90 days</option>
+          </select>
+          <button class="btn" id="btRun">Run backtest</button>
+          <span class="muted" id="btMsg" style="font-size:12px"></span>
+        </div>
+        <div class="stats" id="btStats" style="grid-template-columns:repeat(auto-fit,minmax(120px,1fr))"></div>
+        <canvas class="chart" id="btChart" style="height:190px;margin-top:12px"></canvas>
+      </div>
     </div>
-    <div class="card">
-      <h2>📋 Activity Log</h2>
-      <div id="log"><p class="empty">No activity yet — send a message to the bot.</p></div>
+
+    <div class="col">
+      <div class="card">
+        <h2>🎯 Signals <span class="hint">last closed M5 bar</span></h2>
+        <div id="signals"><p class="empty">loading…</p></div>
+      </div>
+
+      <div class="card">
+        <h2>📂 Open positions</h2>
+        <div id="positions"><p class="empty">no open positions</p></div>
+      </div>
+
+      <div class="card">
+        <h2>📋 Recent trades</h2>
+        <div class="scroll" id="trades"><p class="empty">loading…</p></div>
+      </div>
+
+      <div class="card">
+        <h2>⚙️ Strategy settings</h2>
+        <div class="form" id="settingsForm"></div>
+        <div class="checks" id="symbolChecks" style="margin-top:12px"></div>
+        <div class="row" style="margin-top:14px">
+          <button class="btn" id="applySettings">Apply &amp; refresh</button>
+          <button class="btn ghost" id="resetSettings">Reset defaults</button>
+          <span class="muted" id="settingsMsg" style="font-size:12px"></span>
+        </div>
+      </div>
     </div>
-  </aside>
+  </div>
 </main>
-<footer>Bot-1 · Deployed on Vercel (serverless) · Python stdlib · <span id="clock"></span></footer>
+
+<footer>
+  Chartovix Scalper · deterministic simulation for demonstration · not financial advice.<br>
+  Live MetaTrader 5 trading is available by running <code>python3 mt5_agent.py --live</code> on Windows with MT5 installed.
+</footer>
 
 <script>
+"use strict";
 const $ = id => document.getElementById(id);
-const msgs = $("messages");
+const fmt = (n, d=2) => (n===null||n===undefined||isNaN(n)) ? "—" : Number(n).toLocaleString("en-US",{minimumFractionDigits:d,maximumFractionDigits:d});
+const money = n => (n>=0?"+$":"-$") + fmt(Math.abs(n),2);
+const pct = (n,d=2) => (n>=0?"+":"") + fmt(n,d) + "%";
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 
-function addMsg(who, text){
-  const d = document.createElement("div");
-  d.className = "msg " + (who === "You" ? "user" : "bot");
-  const label = document.createElement("span");
-  label.className = "who"; label.textContent = who.toUpperCase();
-  d.appendChild(label);
-  d.appendChild(document.createTextNode(text));
-  msgs.appendChild(d);
-  msgs.scrollTop = msgs.scrollHeight;
+const FIELDS = [
+  ["account_balance","Account balance ($)","number",0],
+  ["risk_per_trade","Risk per trade (%)","number",2],
+  ["daily_loss_limit","Daily loss limit (%)","number",2],
+  ["max_daily_trades","Max trades / day","number",0],
+  ["max_open_positions","Max open positions","number",0],
+  ["max_drawdown","Max drawdown (%)","number",2],
+  ["rr_ratio","RR ratio (TP/SL)","number",2],
+  ["atr_mult_sl","Stop = × ATR","number",2],
+  ["ema_fast","EMA fast","number",0],
+  ["ema_slow","EMA slow","number",0],
+  ["rsi_period","RSI period","number",0],
+  ["time_stop_bars","Time stop (bars)","number",0],
+  ["cooldown_bars","Cooldown (bars)","number",0],
+  ["max_spread_mult","Spread filter ×","number",2],
+];
+
+let settings = {};
+let defaults = {};
+let live = null;
+let market = null;
+let bt = null;
+
+async function api(path, opts){
+  const r = await fetch(path, opts);
+  return r.json();
 }
 
-async function refreshStats(){
+async function loadSettings(){
   try{
-    const r = await fetch("/api/status"); const s = await r.json();
-    $("st-messages").textContent = s.messages;
-    $("st-commands").textContent = s.commands;
-    $("st-uptime").textContent = s.uptime;
-    $("uptime").textContent = s.uptime;
-    $("clock").textContent = "Server time (UTC): " + s.server_time;
-    const log = $("log");
-    if(s.log.length){
-      log.innerHTML = s.log.slice().reverse().map(e =>
-        `<div class="log-item"><span class="t">${e.time}</span> <b>You:</b> ${escapeHtml(e.user)}<br><span class="t">Bot:</span> ${escapeHtml(e.reply)}</div>`
-      ).join("");
-    }
+    const d = await api("/api/settings");
+    defaults = d.defaults || {};
+    settings = Object.assign({}, defaults, d.settings || {});
+    const saved = localStorage.getItem("chartovix.settings");
+    if(saved){ try{ settings = Object.assign({}, settings, JSON.parse(saved)); }catch(e){} }
+  }catch(e){ settings = Object.assign({}, defaults); }
+  buildSettingsForm();
+}
+
+function buildSettingsForm(){
+  const box = $("settingsForm");
+  box.innerHTML = FIELDS.map(f =>
+    `<div class="field"><label>${esc(f[1])}</label><input type="${f[2]}" step="any" id="f_${f[0]}" value="${esc(settings[f[0]])}"></div>`
+  ).join("") + `<div class="field"><label>Session</label><select id="f_session">${
+    ["ny","london_ny","london","asian","all"].map(s=>`<option value="${s}" ${settings.session===s?"selected":""}>${s.replace("_","+")}</option>`).join("")
+  }</select></div>`;
+  const sc = $("symbolChecks");
+  sc.innerHTML = (defaults.symbols||["XAUUSD","EURUSD","GBPUSD","USDJPY","GBPJPY"]).map(s =>
+    `<label><input type="checkbox" value="${s}" ${(settings.symbols||[]).includes(s)?"checked":""}> ${s}</label>`
+  ).join("");
+}
+
+function readSettingsForm(){
+  const out = {};
+  FIELDS.forEach(f => {
+    const el = $("f_"+f[0]); if(!el) return;
+    out[f[0]] = f[2]==="number" ? parseFloat(el.value) : el.value;
+  });
+  out.session = $("f_session").value;
+  out.symbols = Array.from(document.querySelectorAll("#symbolChecks input:checked")).map(i=>i.value);
+  return out;
+}
+
+async function applySettings(){
+  const s = readSettingsForm();
+  const r = await api("/api/settings", {method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(s)});
+  settings = Object.assign({}, r.settings);
+  localStorage.setItem("chartovix.settings", JSON.stringify(settings));
+  $("settingsMsg").textContent = r.errors && r.errors.length ? r.errors.join("; ") : "applied";
+  buildSettingsForm();
+  await refreshAll();
+}
+
+function qs(s){
+  const p = new URLSearchParams();
+  Object.keys(s).forEach(k => {
+    if(k==="symbols") p.set("symbols", (s[k]||[]).join(","));
+    else p.set(k, s[k]);
+  });
+  return p.toString();
+}
+
+async function refreshMarket(){
+  try{
+    market = await api("/api/market?" + qs(settings));
+    renderMarket();
+    renderSignals();
+    renderClock();
   }catch(e){}
 }
-function escapeHtml(s){return s.replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 
-async function send(text){
-  if(!text.trim()) return;
-  addMsg("You", text);
-  const typing = document.createElement("div");
-  typing.className = "typing"; typing.textContent = "Bot-1 is typing…";
-  msgs.appendChild(typing); msgs.scrollTop = msgs.scrollHeight;
+async function refreshLive(){
   try{
-    const r = await fetch("/api/chat", {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({message:text})});
-    const data = await r.json();
-    typing.remove();
-    addMsg("Bot-1", data.reply);
-  }catch(e){
-    typing.remove();
-    addMsg("Bot-1", "⚠️ Could not reach the bot server. Is it still running?");
+    live = await api("/api/live?" + qs(settings));
+    renderLive();
+  }catch(e){}
+}
+
+async function runBacktest(){
+  const days = $("btDays").value;
+  $("btRun").disabled = true;
+  $("btMsg").textContent = "running…";
+  try{
+    bt = await api("/api/backtest?" + days + "&" + qs(settings));
+    renderBacktest();
+    $("btMsg").textContent = "";
+  }catch(e){ $("btMsg").textContent = "backtest failed"; }
+  $("btRun").disabled = false;
+}
+
+function renderClock(){
+  const el = $("clock");
+  if(market && market.server_time){
+    el.textContent = "server " + market.server_time + " UTC";
   }
-  refreshStats();
+  const sp = $("sessionPill");
+  if(market){
+    sp.textContent = (market.in_session ? "● " : "○ ") + "session " + market.session.replace("_","+");
+    sp.className = "pill " + (market.in_session ? "green" : "amber");
+  }
 }
 
-$("form").addEventListener("submit", e => {
-  e.preventDefault();
-  const v = $("input").value; $("input").value = "";
-  send(v);
-});
-
-async function loadCommands(){
-  const r = await fetch("/api/commands"); const data = await r.json();
-  $("commands").innerHTML = data.commands.map(c =>
-    `<div class="cmd" data-cmd="${escapeHtml(c.cmd)}"><code>${escapeHtml(c.cmd)}</code><span>${escapeHtml(c.desc)}</span></div>`
-  ).join("");
-  $("chips").innerHTML = data.commands.slice(0,6).map(c =>
-    `<button class="chip" data-cmd="${escapeHtml(c.cmd)}">${escapeHtml(c.cmd)}</button>`
-  ).join("");
-  document.querySelectorAll("[data-cmd]").forEach(el => el.addEventListener("click", () => send(el.dataset.cmd)));
+function renderMarket(){
+  if(!market || !market.symbols) return;
+  const tb = $("marketTable").querySelector("tbody");
+  const rows = Object.keys(market.symbols).map(sym => {
+    const d = market.symbols[sym];
+    const sig = d.signal;
+    const badge = sig ? `<span class="badge ${sig.side==="BUY"?"buy":"sell"}">${sig.side} ${fmt(sig.strength,0)}%</span>`
+                      : `<span class="badge wait">STAND BY</span>`;
+    const rsiCls = d.rsi==null?"":(d.rsi>70?"neg":(d.rsi<30?"pos":""));
+    return `<tr>
+      <td class="sym">${esc(sym)}<div class="muted" style="font-size:11px;font-weight:400">${esc(d.label||"")}</div></td>
+      <td>${fmt(d.price)}</td>
+      <td class="${d.change_pct>=0?"pos":"neg"}">${pct(d.change_pct)}</td>
+      <td class="muted">${fmt(d.spread)}</td>
+      <td class="${rsiCls}">${d.rsi==null?"—":fmt(d.rsi,1)}</td>
+      <td class="muted">${d.atr==null?"—":fmt(d.atr)}</td>
+      <td>${badge}</td>
+      <td><canvas class="spark" data-sym="${esc(sym)}"></canvas></td>
+    </tr>`;
+  }).join("");
+  tb.innerHTML = rows;
+  tb.querySelectorAll("canvas.spark").forEach(cv => {
+    const d = market.symbols[cv.dataset.sym];
+    if(d && d.spark) drawSpark(cv, d.spark);
+  });
 }
 
-loadCommands();
-refreshStats();
-setInterval(refreshStats, 2000);
-addMsg("Bot-1", "Hello! 👋 I'm Bot-1, your assistant. Type /help to see what I can do, or just say hi!");
+function drawSpark(cv, data){
+  const ctx = cv.getContext("2d");
+  const w = cv.width = cv.clientWidth * 2 || 220;
+  const h = cv.height = 60;
+  const vals = data.map(p=>p[1]);
+  const min = Math.min(...vals), max = Math.max(...vals);
+  const span = (max-min) || 1;
+  ctx.clearRect(0,0,w,h);
+  ctx.beginPath();
+  vals.forEach((v,i)=>{
+    const x = i/(vals.length-1)*w;
+    const y = h - (v-min)/span*(h-6) - 3;
+    i ? ctx.lineTo(x,y) : ctx.moveTo(x,y);
+  });
+  ctx.strokeStyle = vals[vals.length-1] >= vals[0] ? "#22c55e" : "#ef4444";
+  ctx.lineWidth = 2; ctx.stroke();
+}
+
+function drawEquity(cv, curve, base){
+  const ctx = cv.getContext("2d");
+  const w = cv.width = cv.clientWidth * 2 || 800;
+  const h = cv.height = 520;
+  ctx.clearRect(0,0,w,h);
+  if(!curve || curve.length < 2){ ctx.fillStyle="#8598b8"; ctx.font="13px sans-serif"; ctx.fillText("no data",12,24); return; }
+  const vals = curve.map(p=>p.equity);
+  let min = Math.min(...vals), max = Math.max(...vals);
+  const pad = (max-min)*0.1 || 1; min -= pad; max += pad;
+  // grid
+  ctx.strokeStyle = "rgba(27,39,64,.8)"; ctx.lineWidth = 1;
+  for(let i=1;i<5;i++){ const y = h*i/5; ctx.beginPath(); ctx.moveTo(0,y); ctx.lineTo(w,y); ctx.stroke(); }
+  const n = vals.length;
+  ctx.beginPath();
+  vals.forEach((v,i)=>{
+    const x = i/(n-1)*w;
+    const y = h - (v-min)/(max-min)*h;
+    i ? ctx.lineTo(x,y) : ctx.moveTo(x,y);
+  });
+  ctx.strokeStyle = "#4f8cff"; ctx.lineWidth = 2.5; ctx.stroke();
+  ctx.lineTo(w,h); ctx.lineTo(0,h); ctx.closePath();
+  const grad = ctx.createLinearGradient(0,0,0,h);
+  grad.addColorStop(0,"rgba(79,140,255,.28)"); grad.addColorStop(1,"rgba(79,140,255,0)");
+  ctx.fillStyle = grad; ctx.fill();
+  // labels
+  ctx.fillStyle = "#8598b8"; ctx.font = "11px sans-serif";
+  ctx.fillText(fmt(max), 6, 14);
+  ctx.fillText(fmt(min), 6, h-6);
+  if(base!=null){
+    ctx.fillStyle = "#e8eefb"; ctx.font = "bold 12px sans-serif";
+    ctx.fillText("start " + fmt(base), w-110, 14);
+  }
+}
+
+function renderSignals(){
+  const box = $("signals");
+  if(!market || !market.symbols){ box.innerHTML = '<p class="empty">loading…</p>'; return; }
+  const html = Object.keys(market.symbols).map(sym => {
+    const d = market.symbols[sym];
+    const sig = d.signal;
+    const badge = sig ? `<span class="badge ${sig.side==="BUY"?"buy":"sell"}">${sig.side}</span>`
+                      : `<span class="badge wait">no signal</span>`;
+    const why = sig ? `<ul class="why" style="margin:6px 0 0;padding-left:18px">${sig.reasons.map(r=>`<li>${esc(r)}</li>`).join("")}</ul>`
+                    : `<div class="why">${esc(d.setup||"")}</div>`;
+    return `<div class="sig"><div class="top"><b>${esc(sym)}</b>${badge}
+      <span class="muted" style="font-size:12px">${fmt(d.price)} · RSI ${d.rsi==null?"—":fmt(d.rsi,1)} · ATR ${d.atr==null?"—":fmt(d.atr)}</span></div>${why}</div>`;
+  }).join("");
+  box.innerHTML = html;
+}
+
+function renderLive(){
+  if(!live) return;
+  const st = live.stats || {};
+  $("s-equity").textContent = "$" + fmt(live.final_equity);
+  $("s-equity-sub").textContent = "start $" + fmt(live.start_equity);
+  const t = $("s-today");
+  t.textContent = money(live.daily_pnl||0);
+  t.className = "value " + ((live.daily_pnl||0)>=0?"pos":"neg");
+  $("s-today-sub").textContent = (live.today_trades||0) + " trades today";
+  $("s-win").textContent = fmt(st.win_rate,1) + "%";
+  $("s-win-sub").textContent = (st.wins||0) + "W / " + (st.losses||0) + "L";
+  $("s-pf").textContent = fmt(st.profit_factor,2);
+  $("s-pf-sub").textContent = "net " + money(st.net_profit||0);
+  $("s-dd").textContent = fmt(st.max_drawdown_pct,2) + "%";
+  $("s-dd-sub").textContent = "$" + fmt(st.max_drawdown) + " peak-to-trough";
+  $("s-trades").textContent = st.trades||0;
+  $("s-trades-sub").textContent = "return " + pct(st.return_pct);
+  $("s-open").textContent = (live.open_positions||[]).length;
+  $("s-open-sub").textContent = "of max " + (settings.max_open_positions||3);
+  $("modeText").textContent = live.mode === "mt5" ? "MT5 LIVE" : "PAPER";
+  $("modePill").className = "pill " + (live.mode === "mt5" ? "green" : "blue");
+  $("eq-hint").textContent = "live paper trading · " + (live.from||"") + " → " + (live.to||"");
+  drawEquity($("equityChart"), live.equity_curve, live.start_equity);
+  renderPositions();
+  renderTrades();
+}
+
+function renderPositions(){
+  const box = $("positions");
+  const ps = (live && live.open_positions) || [];
+  if(!ps.length){ box.innerHTML = '<p class="empty">no open positions</p>'; return; }
+  box.innerHTML = `<div class="scroll"><table><thead><tr>
+    <th>Symbol</th><th>Side</th><th>Lots</th><th>Entry</th><th>Current</th><th>Floating</th><th>Held</th></tr></thead>
+    <tbody>${ps.map(p=>`<tr>
+      <td class="sym">${esc(p.symbol)}</td>
+      <td><span class="badge ${p.side==="BUY"?"buy":"sell"}">${p.side}</span></td>
+      <td>${fmt(p.lots)}</td><td>${fmt(p.entry)}</td><td>${fmt(p.current)}</td>
+      <td class="${p.floating>=0?"pos":"neg"}">${money(p.floating)}</td>
+      <td class="muted">${p.bars_held} bar${p.bars_held===1?"":"s"}</td></tr>`).join("")}</tbody></table></div>`;
+}
+
+function renderTrades(){
+  const box = $("trades");
+  const ts = (live && live.trades) || [];
+  if(!ts.length){ box.innerHTML = '<p class="empty">no closed trades yet</p>'; return; }
+  const recent = ts.slice(-12).reverse();
+  box.innerHTML = `<table><thead><tr>
+    <th>Symbol</th><th>Side</th><th>Entry → Exit</th><th>P&amp;L</th><th>Exit</th><th>Time</th></tr></thead>
+    <tbody>${recent.map(t=>`<tr>
+      <td class="sym">${esc(t.symbol)}</td>
+      <td><span class="badge ${t.side==="BUY"?"buy":"sell"}">${t.side}</span></td>
+      <td class="muted">${fmt(t.entry)} → ${fmt(t.exit)}</td>
+      <td class="${t.pnl>=0?"pos":"neg"}">${money(t.pnl)}</td>
+      <td class="muted">${esc(t.reason)}</td>
+      <td class="muted">${esc(t.exit_time)}</td></tr>`).join("")}</tbody></table>`;
+}
+
+function renderBacktest(){
+  if(!bt) return;
+  const st = bt.stats || {};
+  const cards = [
+    ["Net profit", money(st.net_profit), st.net_profit>=0?"pos":"neg"],
+    ["Return", pct(st.return_pct), st.return_pct>=0?"pos":"neg"],
+    ["Trades", st.trades, ""],
+    ["Win rate", fmt(st.win_rate,1)+"%", ""],
+    ["Profit factor", fmt(st.profit_factor,2), (st.profit_factor||0)>=1.5?"pos":""],
+    ["Max drawdown", fmt(st.max_drawdown_pct,2)+"%", "warn"],
+    ["Expectancy", money(st.expectancy), st.expectancy>=0?"pos":"neg"],
+    ["Avg win / loss", money(st.avg_win)+" / "+money(-st.avg_loss), ""],
+  ];
+  $("btStats").innerHTML = cards.map(c =>
+    `<div class="stat"><div class="label">${esc(c[0])}</div><div class="value ${c[2]}" style="font-size:19px">${esc(c[1])}</div></div>`).join("");
+  drawEquity($("btChart"), bt.equity_curve, bt.start_equity);
+  if(bt.errors && bt.errors.length) $("btMsg").textContent = bt.errors.join("; ");
+}
+
+function refreshAll(){ refreshMarket(); refreshLive(); }
+
+$("applySettings").addEventListener("click", applySettings);
+$("resetSettings").addEventListener("click", () => { localStorage.removeItem("chartovix.settings"); loadSettings().then(refreshAll); });
+$("btRun").addEventListener("click", runBacktest);
+
+loadSettings().then(() => { refreshAll(); runBacktest(); });
+setInterval(refreshMarket, 5000);
+setInterval(refreshLive, 10000);
 </script>
 </body>
 </html>

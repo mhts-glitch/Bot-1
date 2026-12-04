@@ -1,2 +1,5 @@
-# Bot-1 uses Python standard library only — no dependencies to install.
-# Python 3.8+ required.
+# Chartovix scalping system runs on the Python standard library only.
+# No third-party packages are required for the dashboard, backtests or paper trading.
+#
+# Optional — only needed for live MetaTrader 5 trading from a Windows machine:
+# MetaTrader5>=5.0.45
