@@ -37,7 +37,7 @@ YAHOO_MAP = {
     "GBPJPY": "GBPJPY=X", "AUDJPY": "AUDJPY=X", "CADJPY": "CADJPY=X",
     "CHFJPY": "CHFJPY=X", "EURCHF": "EURCHF=X", "EURCAD": "EURCAD=X",
     "EURAUD": "EURAUD=X", "GBPAUD": "GBPAUD=X", "GBPCHF": "GBPCHF=X",
-    "XAUUSD": "XAUUSD=X", "XAGUSD": "XAGUSD=X",
+    "XAUUSD": "GC=F", "XAGUSD": "SI=F",  # spot XAU=X was delisted by Yahoo; COMEX futures track spot closely
     "BTCUSD": "BTC-USD", "ETHUSD": "ETH-USD", "LTCUSD": "LTC-USD",
     "XRPUSD": "XRP-USD", "SOLUSD": "SOL-USD", "DOGEUSD": "DOGE-USD",
     "ADAUSD": "ADA-USD", "BNBUSDT": "BNB-USD",
