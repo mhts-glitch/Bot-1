@@ -5,6 +5,7 @@ Zero-dependency server (Python stdlib only). Binds 0.0.0.0:8000.
 Run:  python3 app.py
 """
 import json
+import re
 import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlparse
@@ -21,7 +22,7 @@ activity_log = []  # list of {time, user, reply}
 def log_activity(user_msg, reply):
     activity_log.append({
         "time": time.strftime("%H:%M:%S"),
-        "user": user_msg[:80],
+        "user": re.sub(r"(?i)pin[:=]\S+", "pin:****", user_msg)[:80],  # never show PINs
         "reply": reply[:120],
     })
     if len(activity_log) > 50:

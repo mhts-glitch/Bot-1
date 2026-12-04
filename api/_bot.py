@@ -299,6 +299,13 @@ def bot_reply(raw: str, stats: dict) -> str:
         stats["commands"] += 1
         return math
 
+    # A bare number is almost always a balance (or a PIN typed on its own line)
+    if re.fullmatch(r"[\d,]+(\.\d+)?", text):
+        pin_hint = " pin:YOURPIN" if (os.environ.get("SETBALANCE_PIN") or "").strip() else ""
+        return ("💰 Looks like a number on its own. To save your Headway balance, send it as one message:\n"
+                f"`/setbalance 1250.40{pin_hint}`\n"
+                "(balance first, then the PIN, all on one line)")
+
     # Fallbacks — keep it conversational
     fallbacks = [
         f'You said: "{text}" — interesting! I\'m a simple bot, so try `/help` for commands, or ask me a math question like `12 * 9`.',
