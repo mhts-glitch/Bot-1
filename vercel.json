@@ -3,10 +3,5 @@
   "framework": null,
   "buildCommand": null,
   "outputDirectory": "public",
-  "installCommand": null,
-  "functions": {
-    "api/*.py": {
-      "runtime": "python3.12"
-    }
-  }
+  "installCommand": null
 }
