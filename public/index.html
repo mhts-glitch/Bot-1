@@ -3,12 +3,12 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Bot-1 System</title>
+<title>Bot-1 · Live Markets + Headway</title>
 <style>
   :root{
     --bg:#0b0f1a; --panel:#121a2e; --panel2:#0f1626; --line:#1e2a45;
     --text:#e6ecf7; --muted:#8b9bb8; --accent:#4f8cff; --accent2:#22c55e;
-    --radius:14px;
+    --up:#22c55e; --down:#ef4444; --radius:14px;
   }
   *{box-sizing:border-box}
   body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--text)}
@@ -19,20 +19,63 @@
   .brand p{margin:2px 0 0;color:var(--muted);font-size:13px}
   .status{display:flex;align-items:center;gap:14px;font-size:14px;color:var(--muted)}
   .pill{display:inline-flex;align-items:center;gap:8px;background:#0d2b1a;color:#4ade80;border:1px solid #14532d;padding:6px 12px;border-radius:999px;font-weight:600}
+  .pill.off{background:#2b0d0d;color:#f87171;border-color:#7f1d1d}
   .dot{width:9px;height:9px;border-radius:50%;background:#22c55e;box-shadow:0 0 8px #22c55e;animation:pulse 1.6s infinite}
   @keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+  .ticker{background:#0d1424;border-bottom:1px solid var(--line);overflow:hidden;white-space:nowrap;padding:8px 0;font-size:13px}
+  .ticker-inner{display:inline-block;animation:scroll 40s linear infinite}
+  @keyframes scroll{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+  .tick{margin:0 18px;color:var(--muted)}
+  .tick b{color:var(--text)}
+  .up{color:var(--up)} .down{color:var(--down)}
   main{max-width:1180px;margin:0 auto;padding:24px;display:grid;grid-template-columns:1fr 340px;gap:20px}
   @media(max-width:900px){main{grid-template-columns:1fr}}
-  .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:18px}
+  main>*{min-width:0}
+  .card{overflow-x:auto}
+  @media(max-width:600px){
+    header{flex-wrap:wrap;gap:8px;padding:12px 14px}
+    main{padding:12px;gap:12px}
+    .stats{gap:10px}
+    .stat .value{font-size:22px}
+    table.watch{font-size:13px}
+    table.watch th,table.watch td{padding:8px 4px}
+    .spark{display:none}
+  }
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:18px;margin-bottom:20px}
+  .card h2{margin:0 0 12px;font-size:16px}
+  .card-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+  .card-head h2{margin:0}
+  .live-badge{font-size:12px;color:var(--muted)}
+  .live-badge b{color:var(--up)}
   .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:20px}
   @media(max-width:700px){.stats{grid-template-columns:repeat(2,1fr)}}
   .stat{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:16px}
   .stat .label{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.08em}
   .stat .value{font-size:30px;font-weight:800;margin-top:6px}
   .stat .sub{color:var(--muted);font-size:13px;margin-top:2px}
-  .chat-card{display:flex;flex-direction:column;height:560px}
+  table.watch{width:100%;border-collapse:collapse;font-size:14px}
+  table.watch th{text-align:left;color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.06em;padding:8px 6px;border-bottom:1px solid var(--line)}
+  table.watch td{padding:9px 6px;border-bottom:1px solid var(--line)}
+  table.watch tr:last-child td{border-bottom:none}
+  table.watch tr{cursor:pointer}
+  table.watch tr:hover td{background:#16213a}
+  .bias{font-size:11px;font-weight:700;padding:3px 8px;border-radius:999px}
+  .bias.bullish{background:#0d2b1a;color:#4ade80}
+  .bias.bearish{background:#2b0d0d;color:#f87171}
+  .bias.neutral{background:#1a2745;color:var(--muted)}
+  .spark{color:var(--accent);letter-spacing:1px;font-size:12px}
+  .watch-form{display:flex;gap:8px;margin-top:10px}
+  .watch-form input{flex:1;background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:8px;padding:9px 12px;font-size:14px;outline:none}
+  .watch-form button{background:var(--accent);border:none;color:#fff;font-weight:700;padding:0 16px;border-radius:8px;cursor:pointer}
+  .acct-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .acct-grid .cell{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:12px}
+  .acct-grid .k{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.06em}
+  .acct-grid .v{font-size:20px;font-weight:800;margin-top:4px}
+  .hint{color:var(--muted);font-size:13px;line-height:1.5}
+  .hint code{background:#0b1220;padding:2px 6px;border-radius:6px;color:#93c5fd;font-size:12px}
+  .chat-card{display:flex;flex-direction:column;height:560px;margin-bottom:0}
   .chat-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
-  .chat-head h2,.side h2{margin:0;font-size:16px}
+  .chat-head h2{margin:0;font-size:16px}
   .chat-head span{color:var(--muted);font-size:13px}
   #messages{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:12px;padding:6px 2px}
   .msg{max-width:82%;padding:11px 14px;border-radius:14px;line-height:1.45;font-size:15px;white-space:pre-wrap;word-break:break-word}
@@ -48,7 +91,8 @@
   #input:focus{border-color:var(--accent)}
   #send{background:var(--accent);border:none;color:#fff;font-weight:700;padding:0 22px;border-radius:10px;cursor:pointer;font-size:15px}
   #send:hover{background:#3b76e1}
-  .side{display:flex;flex-direction:column;gap:20px}
+  .side{display:flex;flex-direction:column;gap:0}
+  .side .card{margin-bottom:20px}
   .cmd{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);cursor:pointer}
   .cmd:last-child{border-bottom:none}
   .cmd code{background:#0b1220;padding:4px 8px;border-radius:6px;font-size:13px;color:#93c5fd}
@@ -65,25 +109,42 @@
 <header>
   <div class="brand">
     <div class="logo">🤖</div>
-    <div><h1>Bot-1 System</h1><p>Dashboard &amp; live bot console</p></div>
+    <div><h1>Bot-1 · Live Markets</h1><p>Real-time prices + Headway account</p></div>
   </div>
   <div class="status">
     <span>Uptime: <b id="uptime" style="color:var(--text)">…</b></span>
-    <span class="pill"><span class="dot"></span> ONLINE</span>
+    <span class="pill" id="headway-pill"><span class="dot"></span> <span id="headway-pill-text">MARKETS LIVE</span></span>
   </div>
 </header>
+<div class="ticker"><div class="ticker-inner" id="ticker">Loading live prices…</div></div>
 
 <main>
   <section>
     <div class="stats">
       <div class="stat"><div class="label">Messages</div><div class="value" id="st-messages">0</div><div class="sub">handled by bot</div></div>
       <div class="stat"><div class="label">Commands</div><div class="value" id="st-commands">0</div><div class="sub">run this session</div></div>
-      <div class="stat"><div class="label">Uptime</div><div class="value" id="st-uptime">0s</div><div class="sub">since start</div></div>
-      <div class="stat"><div class="label">Status</div><div class="value" style="color:#4ade80">Live</div><div class="sub">port 8000 · 0.0.0.0</div></div>
+      <div class="stat"><div class="label">Market feed</div><div class="value" style="color:#4ade80;font-size:22px;padding-top:6px">Yahoo · Binance</div><div class="sub">real data, no API key</div></div>
+      <div class="stat"><div class="label">Headway</div><div class="value" id="st-headway" style="font-size:22px;padding-top:6px">—</div><div class="sub" id="st-headway-sub">MT5 bridge</div></div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <h2>📈 Live Watchlist</h2>
+        <span class="live-badge" id="market-updated"><b>● LIVE</b> · polling…</span>
+      </div>
+      <table class="watch">
+        <thead><tr><th>Symbol</th><th>Price</th><th>Change</th><th>RSI(14)</th><th>Trend</th><th>1h</th><th>Source</th></tr></thead>
+        <tbody id="watch-body"><tr><td colspan="7" class="empty">Fetching live prices…</td></tr></tbody>
+      </table>
+      <form class="watch-form" id="watch-form">
+        <input id="watch-input" placeholder="Add symbol — e.g. EURUSD, XAUUSD, BTCUSD, US30" autocomplete="off">
+        <button type="submit">Add</button>
+      </form>
+      <p class="hint" style="margin:10px 0 0">Click a row to ask the bot for that symbol. Forex/metals are indicative (Yahoo, near real-time); crypto is tick-level via Binance. When the Headway MT5 bridge is online, prices switch to your broker's exact ticks.</p>
     </div>
 
     <div class="card chat-card">
-      <div class="chat-head"><h2>💬 Chat with Bot-1</h2><span>Try: <code>/help</code>, <code>7 * 8</code>, <code>/joke</code></span></div>
+      <div class="chat-head"><h2>💬 Chat with Bot-1</h2><span>Try: <code>/market</code>, <code>/price XAUUSD</code>, <code>/account</code></span></div>
       <div id="messages"></div>
       <div class="chips" id="chips"></div>
       <form class="composer" id="form">
@@ -95,6 +156,10 @@
 
   <aside class="side">
     <div class="card">
+      <div class="card-head"><h2>🏦 Headway Account</h2><span class="live-badge" id="acct-updated"></span></div>
+      <div id="acct-body"><p class="empty">Checking bridge…</p></div>
+    </div>
+    <div class="card">
       <h2>⚡ Commands</h2>
       <div id="commands"></div>
     </div>
@@ -104,11 +169,13 @@
     </div>
   </aside>
 </main>
-<footer>Bot-1 · Deployed on Vercel (serverless) · Python stdlib · <span id="clock"></span></footer>
+<footer>Bot-1 · Real market data (Yahoo/Binance/Stooq) + Headway via MT5 bridge · Deployed on Vercel · <span id="clock"></span></footer>
 
 <script>
 const $ = id => document.getElementById(id);
 const msgs = $("messages");
+const DEFAULT_WATCH = ["EURUSD","GBPUSD","USDJPY","XAUUSD","BTCUSD","US30","SPX500","ETHUSD"];
+let watchlist = JSON.parse(localStorage.getItem("bot1_watch") || "null") || DEFAULT_WATCH.slice();
 
 function addMsg(who, text){
   const d = document.createElement("div");
@@ -121,29 +188,122 @@ function addMsg(who, text){
   msgs.scrollTop = msgs.scrollHeight;
 }
 
+function escapeHtml(s){return String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+
+function fmtPrice(sym, price){
+  if(price == null) return "—";
+  let dec = 2;
+  if(sym.endsWith("JPY")) dec = 3;
+  else if(sym.length === 6 && /^[A-Z]+$/.test(sym) && sym !== "XAUUSD" && sym !== "XAGUSD") dec = 5;
+  return Number(price).toLocaleString("en-US", {minimumFractionDigits: dec, maximumFractionDigits: dec});
+}
+
+function sparkline(vals){
+  if(!vals || vals.length < 2) return "—";
+  const blocks = "▁▂▃▄▅▆▇█";
+  const min = Math.min(...vals), max = Math.max(...vals);
+  const range = (max - min) || 1;
+  return vals.map(v => blocks[Math.min(blocks.length-1, Math.floor((v-min)/range*blocks.length))]).join("");
+}
+
 async function refreshStats(){
   try{
     const r = await fetch("/api/status"); const s = await r.json();
     $("st-messages").textContent = s.messages;
     $("st-commands").textContent = s.commands;
-    $("st-uptime").textContent = s.uptime;
+    $("st-uptime") && ($("st-uptime").textContent = s.uptime);
     $("uptime").textContent = s.uptime;
     $("clock").textContent = "Server time (UTC): " + s.server_time;
     const log = $("log");
-    if(s.log.length){
+    if(s.log && s.log.length){
       log.innerHTML = s.log.slice().reverse().map(e =>
         `<div class="log-item"><span class="t">${e.time}</span> <b>You:</b> ${escapeHtml(e.user)}<br><span class="t">Bot:</span> ${escapeHtml(e.reply)}</div>`
       ).join("");
     }
+    if(s.headway){
+      const pill = $("headway-pill"), txt = $("headway-pill-text");
+      if(s.headway.connected){ pill.classList.remove("off"); txt.textContent = "HEADWAY LIVE"; $("st-headway").textContent = "Connected"; $("st-headway-sub").textContent = "MT5 bridge online"; }
+      else if(s.headway.manual){ pill.classList.remove("off"); txt.textContent = "MARKETS LIVE"; $("st-headway").textContent = "Manual"; $("st-headway-sub").textContent = "via /setbalance"; }
+      else if(s.headway.configured){ pill.classList.add("off"); txt.textContent = "BRIDGE OFFLINE"; $("st-headway").textContent = "Offline"; $("st-headway-sub").textContent = "try /setbalance"; }
+      else { pill.classList.remove("off"); txt.textContent = "MARKETS LIVE"; $("st-headway").textContent = "Not linked"; $("st-headway-sub").textContent = "see HEADWAY_SETUP.md"; }
+    }
   }catch(e){}
 }
-function escapeHtml(s){return s.replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+
+async function refreshMarket(){
+  try{
+    const r = await fetch("/api/market?watchlist=" + encodeURIComponent(watchlist.join(",")) + "&tf=1h");
+    const data = await r.json();
+    const quotes = data.quotes || [];
+    const body = $("watch-body");
+    body.innerHTML = quotes.map(q => {
+      if(!q.ok) return `<tr data-sym="${escapeHtml(q.symbol||"")}"><td><b>${escapeHtml(q.symbol||"?")}</b></td><td colspan="6" class="empty">unavailable — retrying…</td></tr>`;
+      const pct = q.change_pct;
+      const cls = (pct == null) ? "" : (pct >= 0 ? "up" : "down");
+      const arrow = (pct == null) ? "" : (pct >= 0 ? "▲" : "▼");
+      const rsi = q.rsi14 != null ? q.rsi14.toFixed(1) : "—";
+      return `<tr data-sym="${escapeHtml(q.symbol)}"><td><b>${escapeHtml(q.symbol)}</b></td><td>${fmtPrice(q.symbol, q.price)}</td><td class="${cls}">${pct != null ? arrow + " " + pct.toFixed(2) + "%" : "—"}</td><td>${rsi}</td><td><span class="bias ${q.bias||"neutral"}">${q.bias||"neutral"}</span></td><td class="spark">${sparkline(q.sparkline)}</td><td style="color:var(--muted);font-size:12px">${escapeHtml(q.source||"")}</td></tr>`;
+    }).join("");
+    body.querySelectorAll("tr[data-sym]").forEach(tr => tr.addEventListener("click", () => send("/price " + tr.dataset.sym)));
+    const tick = quotes.filter(q => q.ok).map(q => {
+      const pct = q.change_pct;
+      const cls = (pct == null) ? "" : (pct >= 0 ? "up" : "down");
+      return `<span class="tick"><b>${escapeHtml(q.symbol)}</b> ${fmtPrice(q.symbol, q.price)} <span class="${cls}">${pct != null ? pct.toFixed(2) + "%" : ""}</span></span>`;
+    }).join("");
+    $("ticker").innerHTML = tick + tick;
+    $("market-updated").innerHTML = "<b>● LIVE</b> · updated " + new Date().toLocaleTimeString();
+  }catch(e){
+    $("market-updated").textContent = "feed retrying…";
+  }
+}
+
+async function refreshAccount(){
+  try{
+    const r = await fetch("/api/account"); const a = await r.json();
+    const el = $("acct-body");
+    if(!a.configured){
+      el.innerHTML = `<p class="hint">🔌 <b>Not linked yet.</b> Live prices work now.<br><br>📱 <b>From your phone:</b> Vercel → bot-1 → Storage → connect <b>Upstash for Redis</b> (free), redeploy, then type <code>/setbalance 1250.40</code> in the chat.<br><br>💻 <b>Or automatic (needs a Windows PC):</b><br>1. Log MT5 into <code>Headway-Real</code><br>2. Create free Upstash Redis<br>3. Run <code>bridge/mt5_bridge.py</code> on that PC<br><br>Full guide: <code>HEADWAY_SETUP.md</code></p>`;
+      $("acct-updated").textContent = "";
+      return;
+    }
+    if(!a.connected && a.manual){
+      const m = a.manual, c = m.currency || "USD";
+      const f = v => Number(v||0).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});
+      el.innerHTML = `
+      <div class="acct-grid">
+        <div class="cell"><div class="k">Balance</div><div class="v">${f(m.balance)} ${escapeHtml(c)}</div></div>
+        <div class="cell"><div class="k">Equity</div><div class="v">${f(m.equity)} ${escapeHtml(c)}</div></div>
+      </div>
+      <p class="hint" style="margin:10px 0 0">✍️ Entered by you · ${escapeHtml(m.updated_at||"")}<br>Update it from the chat: <code>/setbalance 1250.40</code></p>`;
+      $("acct-updated").innerHTML = "<b>MANUAL</b>";
+      return;
+    }
+    if(!a.connected){
+      el.innerHTML = `<p class="hint">🔌 <b>Bridge offline.</b> Start <code>bridge/mt5_bridge.py</code> on the PC running MT5.${a.age_seconds != null ? " Last update " + a.age_seconds + "s ago." : ""}</p>`;
+      $("acct-updated").textContent = "";
+      return;
+    }
+    const acc = a.account || {};
+    const cur = acc.currency || "USD";
+    const pos = a.positions || [];
+    el.innerHTML = `
+      <div class="acct-grid">
+        <div class="cell"><div class="k">Balance</div><div class="v">${Number(acc.balance||0).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2})} ${cur}</div></div>
+        <div class="cell"><div class="k">Equity</div><div class="v">${Number(acc.equity||0).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2})} ${cur}</div></div>
+        <div class="cell"><div class="k">Floating P&amp;L</div><div class="v ${Number(acc.profit||0) >= 0 ? "up" : "down"}">${Number(acc.profit||0) >= 0 ? "+" : ""}${Number(acc.profit||0).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2})}</div></div>
+        <div class="cell"><div class="k">Free margin</div><div class="v">${Number(acc.free_margin||0).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2})}</div></div>
+      </div>
+      <p class="hint" style="margin:10px 0 0">Login ${acc.login||"—"} · ${escapeHtml(acc.server||"")} · Leverage 1:${acc.leverage||"—"} · ${pos.length} open position(s)<br>Updated ${escapeHtml(a.updated_at||"")} (${a.age_seconds}s ago)</p>
+      ${pos.length ? pos.slice(0,5).map(p => `<div class="log-item"><b>${escapeHtml(p.symbol)}</b> ${escapeHtml(p.side)} ${p.lots} @ ${p.entry} → ${p.current} · <span class="${Number(p.profit||0) >= 0 ? "up" : "down"}">${Number(p.profit||0) >= 0 ? "+" : ""}${p.profit}</span></div>`).join("") : ""}`;
+    $("acct-updated").innerHTML = "<b>● LIVE</b>";
+  }catch(e){}
+}
 
 async function send(text){
   if(!text.trim()) return;
   addMsg("You", text);
   const typing = document.createElement("div");
-  typing.className = "typing"; typing.textContent = "Bot-1 is typing…";
+  typing.className = "typing"; typing.textContent = "Bot-1 is fetching live data…";
   msgs.appendChild(typing); msgs.scrollTop = msgs.scrollHeight;
   try{
     const r = await fetch("/api/chat", {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({message:text})});
@@ -163,12 +323,23 @@ $("form").addEventListener("submit", e => {
   send(v);
 });
 
+$("watch-form").addEventListener("submit", e => {
+  e.preventDefault();
+  const v = $("watch-input").value.trim().toUpperCase().replace(/[^A-Z0-9.\-^=]/g, "");
+  $("watch-input").value = "";
+  if(v && !watchlist.includes(v) && watchlist.length < 12){
+    watchlist.push(v);
+    localStorage.setItem("bot1_watch", JSON.stringify(watchlist));
+    refreshMarket();
+  }
+});
+
 async function loadCommands(){
   const r = await fetch("/api/commands"); const data = await r.json();
   $("commands").innerHTML = data.commands.map(c =>
     `<div class="cmd" data-cmd="${escapeHtml(c.cmd)}"><code>${escapeHtml(c.cmd)}</code><span>${escapeHtml(c.desc)}</span></div>`
   ).join("");
-  $("chips").innerHTML = data.commands.slice(0,6).map(c =>
+  $("chips").innerHTML = data.commands.slice(0,8).map(c =>
     `<button class="chip" data-cmd="${escapeHtml(c.cmd)}">${escapeHtml(c.cmd)}</button>`
   ).join("");
   document.querySelectorAll("[data-cmd]").forEach(el => el.addEventListener("click", () => send(el.dataset.cmd)));
@@ -176,8 +347,12 @@ async function loadCommands(){
 
 loadCommands();
 refreshStats();
-setInterval(refreshStats, 2000);
-addMsg("Bot-1", "Hello! 👋 I'm Bot-1, your assistant. Type /help to see what I can do, or just say hi!");
+refreshMarket();
+refreshAccount();
+setInterval(refreshStats, 5000);
+setInterval(refreshMarket, 5000);
+setInterval(refreshAccount, 5000);
+addMsg("Bot-1", "Hello! 👋 I'm Bot-1 with live market data. Try /market for prices, /price XAUUSD for gold, or /account to check your Headway balance.");
 </script>
 </body>
 </html>

@@ -1,2 +1,5 @@
-# Bot-1 uses Python standard library only — no dependencies to install.
-# Python 3.8+ required.
+# Bot-1 (bot + dashboard + Vercel functions) uses Python standard library only.
+# No pip installs needed. Python 3.11+ required.
+#
+# Optional — only needed for the Headway MT5 bridge on Windows:
+# MetaTrader5>=5.0.45
